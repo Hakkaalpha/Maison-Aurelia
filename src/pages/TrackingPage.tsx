@@ -518,7 +518,7 @@ export const TrackingPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#FAFAFA] min-h-screen py-8 pb-20 selection:bg-aurelia-gold selection:text-white">
+    <div className="w-full bg-[#FAFAFA] dark:bg-[#090A0D] min-h-screen py-8 pb-20 selection:bg-aurelia-gold selection:text-white transition-colors duration-300">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -554,17 +554,17 @@ export const TrackingPage: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-aurelia-goldLight text-aurelia-goldDark text-[10px] font-bold border border-aurelia-goldBorder uppercase tracking-widest">
+              <span className="px-2.5 py-0.5 rounded bg-aurelia-goldLight dark:bg-white/10 text-aurelia-goldDark dark:text-[#C6A45E] text-[10px] font-bold border border-aurelia-goldBorder dark:border-[#C6A45E]/30 uppercase tracking-widest">
                 Direct Atelier Dispatch
               </span>
               <span className="text-xs text-stone-400 font-mono">
                 Order #{order.orderId}
               </span>
             </div>
-            <h1 className="font-serif font-bold text-3xl sm:text-4xl text-aurelia-obsidian mt-1">
+            <h1 className="font-serif font-bold text-3xl sm:text-4xl text-aurelia-obsidian dark:text-white mt-1">
               Live White-Glove Handover Telemetry
             </h1>
-            <p className="text-xs sm:text-sm text-stone-500">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
               Real-time encrypted GPS feed connecting the Atelier Vault to your private estate.
             </p>
           </div>
@@ -577,7 +577,7 @@ export const TrackingPage: React.FC = () => {
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-soft border ${
                 isLiveGpsActive
                   ? 'bg-emerald-600 text-white border-emerald-400 shadow-emerald-500/20'
-                  : 'bg-white hover:bg-stone-50 text-aurelia-obsidian border-aurelia-border'
+                  : 'bg-white dark:bg-[#12141A] hover:bg-stone-50 dark:hover:bg-white/10 text-aurelia-obsidian dark:text-white border-aurelia-border dark:border-[#C6A45E]/30'
               }`}
               title="Detect real device GPS coordinates and calculate live Maybach dispatch route"
             >
@@ -589,9 +589,9 @@ export const TrackingPage: React.FC = () => {
             </button>
 
             {/* City / Sector Switcher */}
-            <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-aurelia-border shadow-soft">
+            <div className="flex items-center gap-2 bg-white dark:bg-[#12141A] p-1.5 rounded-xl border border-aurelia-border dark:border-[#C6A45E]/30 shadow-soft">
               <MapPin className="w-4 h-4 text-aurelia-gold ml-2" />
-              <span className="text-xs font-bold text-stone-500 hidden sm:inline">Sector:</span>
+              <span className="text-xs font-bold text-stone-500 dark:text-stone-400 hidden sm:inline">Sector:</span>
               <select
                 value={isLiveGpsActive ? 'live-gps' : selectedCityId}
                 onChange={(e) => {
@@ -604,13 +604,13 @@ export const TrackingPage: React.FC = () => {
                     setIsPlaying(true);
                   }
                 }}
-                className="bg-transparent text-xs font-bold text-aurelia-obsidian outline-none cursor-pointer pr-4 py-1"
+                className="bg-transparent text-xs font-bold text-aurelia-obsidian dark:text-white outline-none cursor-pointer pr-4 py-1"
               >
                 {isLiveGpsActive && (
                   <option value="live-gps">📡 Real Live GPS Coordinates</option>
                 )}
                 {CITIES.map((city) => (
-                  <option key={city.id} value={city.id}>
+                  <option key={city.id} value={city.id} className="dark:bg-[#12141A]">
                     {city.name}
                   </option>
                 ))}

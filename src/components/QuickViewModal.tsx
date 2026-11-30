@@ -112,17 +112,17 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-4xl bg-[#101216] text-white rounded-3xl border border-[#C6A45E]/30 shadow-2xl overflow-hidden z-10 my-8"
+          className="relative w-full max-w-4xl bg-white dark:bg-[#101216] text-[#0B0C10] dark:text-white rounded-3xl border border-stone-200 dark:border-[#C6A45E]/30 shadow-2xl overflow-hidden z-10 my-8 transition-colors duration-300"
         >
           {/* Top Exclusivity Ribbon */}
-          <div className="bg-[#0B0C0E] text-[#C6A45E] px-6 py-2.5 text-[10px] font-mono font-bold uppercase tracking-widest flex items-center justify-between border-b border-white/5">
+          <div className="bg-stone-100 dark:bg-[#0B0C0E] text-[#C6A45E] px-6 py-2.5 text-[10px] font-mono font-bold uppercase tracking-widest flex items-center justify-between border-b border-stone-200 dark:border-white/5">
             <div className="flex items-center gap-2">
               <Lock className="w-3 h-3 text-[#C6A45E]" />
               <span>AURELIAPRIVE.COM EXCLUSIVE • NEVER AVAILABLE ON ANY OTHER APP</span>
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-full text-stone-400 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1 rounded-full text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               aria-label="Close Modal"
             >
               <X className="w-4 h-4" />
@@ -131,7 +131,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 sm:p-8">
             {/* Left: Studio Stage */}
-            <div className="relative aspect-square w-full bg-[#090A0D] rounded-2xl border border-white/10 p-8 flex items-center justify-center overflow-hidden">
+            <div className="relative aspect-square w-full bg-stone-50 dark:bg-[#090A0D] rounded-2xl border border-stone-200 dark:border-white/10 p-8 flex items-center justify-center overflow-hidden">
               {/* Product Accent Glow */}
               <div
                 className="absolute w-44 h-44 rounded-full blur-3xl opacity-20 pointer-events-none"
@@ -171,33 +171,33 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     <Sparkles className="w-3.5 h-3.5 text-[#C6A45E]" />
                     <span>{product.category}</span>
                   </span>
-                  <span className="text-[10px] font-mono text-stone-400">
+                  <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400">
                     Serial: AU-{product.id.slice(0, 4).toUpperCase()}
                   </span>
                 </div>
 
-                <h2 className="font-condensed font-bold text-2xl sm:text-3xl text-white uppercase tracking-tight">
+                <h2 className="font-condensed font-bold text-2xl sm:text-3xl text-[#0B0C10] dark:text-white uppercase tracking-tight">
                   {product.architecturalTitle || product.name}
                 </h2>
-                <p className="text-xs text-stone-300 mt-1 font-sans leading-relaxed">
+                <p className="text-xs text-stone-600 dark:text-stone-300 mt-1 font-sans leading-relaxed">
                   {product.subtitle}
                 </p>
 
                 {/* Price Display */}
-                <div className="mt-4 p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+                <div className="mt-4 p-3.5 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-200 dark:border-white/10 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-mono text-stone-400 block uppercase">
+                    <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400 block uppercase">
                       Private Collector Price
                     </span>
-                    <span className="font-condensed font-bold text-2xl text-white">
+                    <span className="font-condensed font-bold text-2xl text-[#0B0C10] dark:text-white">
                       ₹{product.price.toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-mono text-emerald-400 block font-bold">
+                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 block font-bold">
                       IN STOCK • DIRECT DISPATCH
                     </span>
-                    <span className="text-[9px] text-stone-400 block uppercase">
+                    <span className="text-[9px] text-stone-500 dark:text-stone-400 block uppercase">
                       White-Glove Maybach Escort
                     </span>
                   </div>
@@ -205,7 +205,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
                 {/* Metallurgy / Materials List */}
                 <div className="mt-4 space-y-1.5">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1">
                     <Layers className="w-3 h-3 text-[#C6A45E]" />
                     <span>Atelier Metallurgy & Specs</span>
                   </span>
@@ -213,7 +213,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     {product.materials.map((mat, idx) => (
                       <span
                         key={idx}
-                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-900 border border-white/10 text-stone-300 font-sans"
+                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300 font-sans"
                       >
                         {mat}
                       </span>
@@ -224,8 +224,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 {/* Color Variants (if available) */}
                 {product.colors && product.colors.length > 0 && (
                   <div className="mt-4 space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400 block">
-                      Selected Trim / Color: <span className="text-white">{selectedColor}</span>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block">
+                      Selected Trim / Color: <span className="text-[#0B0C10] dark:text-white">{selectedColor}</span>
                     </span>
                     <div className="flex items-center gap-2 pt-1">
                       {product.colors.map((color, idx) => (
@@ -234,8 +234,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                           onClick={() => setSelectedColor(color.name)}
                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all border ${
                             selectedColor === color.name
-                              ? 'bg-white/15 text-white border-[#C6A45E] shadow-sm'
-                              : 'bg-stone-900/60 text-stone-400 border-white/10 hover:text-white'
+                              ? 'bg-stone-200 dark:bg-white/15 text-[#0B0C10] dark:text-white border-[#C6A45E] shadow-sm'
+                              : 'bg-stone-100 dark:bg-stone-900/60 text-stone-600 dark:text-stone-400 border-stone-200 dark:border-white/10 hover:text-black dark:hover:text-white'
                           }`}
                         >
                           <span
@@ -251,21 +251,21 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
                 {/* Quantity Selector */}
                 <div className="mt-4 flex items-center gap-4">
-                  <span className="text-xs font-mono text-stone-400 uppercase">Quantity:</span>
-                  <div className="flex items-center bg-stone-900 border border-white/10 rounded-xl p-1">
+                  <span className="text-xs font-mono text-stone-500 dark:text-stone-400 uppercase">Quantity:</span>
+                  <div className="flex items-center bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-white/10 rounded-xl p-1">
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="p-1 text-stone-400 hover:text-white transition-colors"
+                      className="p-1 text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white transition-colors"
                       aria-label="Decrease"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-3 text-xs font-mono font-bold text-white">
+                    <span className="px-3 text-xs font-mono font-bold text-[#0B0C10] dark:text-white">
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity(Math.min(product.remaining || 5, quantity + 1))}
-                      className="p-1 text-stone-400 hover:text-white transition-colors"
+                      className="p-1 text-stone-500 dark:text-stone-400 hover:text-black dark:hover:text-white transition-colors"
                       aria-label="Increase"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleAddBag}
-                    className="flex-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-condensed font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                    className="flex-1 py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 border border-stone-300 dark:border-white/20 text-[#0B0C10] dark:text-white font-condensed font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
                   >
                     <ShoppingBag className="w-4 h-4 text-[#C6A45E]" />
                     <span>ADD TO PRIVATE BAG</span>
@@ -289,12 +289,12 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     onClick={handleToggleWishlist}
                     className={`p-3 rounded-xl border transition-all ${
                       isWishlisted
-                        ? 'bg-rose-500/20 text-rose-400 border-rose-500/40'
-                        : 'bg-white/5 hover:bg-white/15 text-stone-400 hover:text-white border-white/10'
+                        ? 'bg-rose-500/20 text-rose-500 border-rose-500/40'
+                        : 'bg-stone-100 dark:bg-white/5 hover:bg-stone-200 dark:hover:bg-white/15 text-stone-600 dark:text-stone-400 hover:text-black dark:hover:text-white border-stone-200 dark:border-white/10'
                     }`}
                     title="Vault in Wishlist"
                   >
-                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-400' : ''}`} />
+                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-rose-500' : ''}`} />
                   </button>
                 </div>
 
@@ -307,7 +307,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 </button>
 
                 {/* Complete Atelier Dossier Link */}
-                <div className="pt-2 flex items-center justify-between text-xs text-stone-400 border-t border-white/5">
+                <div className="pt-2 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 border-t border-stone-200 dark:border-white/5">
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#C6A45E]" />
                     <span>Lifetime Atelier Warranty</span>

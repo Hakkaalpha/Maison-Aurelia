@@ -76,28 +76,28 @@ export const ShopPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#0B0C0E] text-white min-h-screen py-10 select-none">
+    <div className="w-full bg-[#FAFAFA] text-[#0B0C10] dark:bg-[#0B0C0E] dark:text-white min-h-screen py-10 select-none transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Exclusivity Seal Banner */}
-        <div className="mb-6 rounded-2xl bg-[#14161A] border border-[#C6A45E]/40 px-4 py-2.5 flex items-center justify-between text-xs text-stone-300 shadow-xl">
+        <div className="mb-6 rounded-2xl bg-white dark:bg-[#14161A] border border-[#C6A45E]/40 px-4 py-2.5 flex items-center justify-between text-xs text-stone-700 dark:text-stone-300 shadow-md dark:shadow-xl">
           <div className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5 text-[#C6A45E]" />
             <span className="font-mono uppercase tracking-widest text-[11px] font-bold text-[#C6A45E]">
               STRICTLY SOLD ONLY ON AURELIAPRIVE.COM • NEVER AVAILABLE ON ANY OTHER APP
             </span>
           </div>
-          <span className="hidden sm:inline text-stone-400 text-[10px] uppercase tracking-widest font-mono">
+          <span className="hidden sm:inline text-stone-500 dark:text-stone-400 text-[10px] uppercase tracking-widest font-mono">
             Vault Status: Active
           </span>
         </div>
 
         {/* Breadcrumb & Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-stone-400 mb-2">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-stone-500 dark:text-stone-400 mb-2">
             <Link to="/" className="hover:text-[#C6A45E] transition-colors">Atelier Home</Link>
             <span>/</span>
-            <span className="text-white font-bold">Private Catalog</span>
+            <span className="text-[#0B0C10] dark:text-white font-bold">Private Catalog</span>
             {selectedCategory !== 'All' && (
               <>
                 <span>/</span>
@@ -108,14 +108,14 @@ export const ShopPage: React.FC = () => {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="font-condensed font-black text-3xl sm:text-5xl text-white uppercase tracking-tight">
+              <h1 className="font-condensed font-black text-3xl sm:text-5xl text-[#0B0C10] dark:text-white uppercase tracking-tight">
                 {onlyWishlist
                   ? 'Your Private Wishlist'
                   : selectedCategory !== 'All'
                   ? selectedCategory
                   : 'All Atelier Creations'}
               </h1>
-              <p className="text-xs sm:text-sm text-stone-400 mt-1 font-mono">
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1 font-mono">
                 Showing {filteredProducts.length} of {PRODUCTS.length} limited serialized collector pieces
               </p>
             </div>
@@ -124,24 +124,24 @@ export const ShopPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
-                className="lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#14161A] border border-white/20 text-xs font-bold text-white shadow-sm"
+                className="lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#14161A] border border-stone-200 dark:border-white/20 text-xs font-bold text-[#0B0C10] dark:text-white shadow-sm"
               >
                 <SlidersHorizontal className="w-4 h-4 text-[#C6A45E]" />
                 <span>Filters</span>
               </button>
 
-              <div className="flex items-center gap-2 bg-[#14161A] px-3.5 py-2.5 rounded-xl border border-white/15 shadow-sm text-xs font-mono">
+              <div className="flex items-center gap-2 bg-white dark:bg-[#14161A] px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 shadow-sm text-xs font-mono">
                 <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
-                <span className="text-stone-400">Sort:</span>
+                <span className="text-stone-500 dark:text-stone-400">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-transparent font-bold text-white focus:outline-none cursor-pointer"
+                  className="bg-transparent font-bold text-[#0B0C10] dark:text-white focus:outline-none cursor-pointer"
                 >
-                  <option value="featured" className="bg-[#14161A]">Vault Curated</option>
-                  <option value="rarity" className="bg-[#14161A]">Rarity (Smallest Edition)</option>
-                  <option value="price-low" className="bg-[#14161A]">Price: Low to High</option>
-                  <option value="price-high" className="bg-[#14161A]">Price: High to Low</option>
+                  <option value="featured" className="bg-white text-stone-900 dark:bg-[#14161A] dark:text-white">Vault Curated</option>
+                  <option value="rarity" className="bg-white text-stone-900 dark:bg-[#14161A] dark:text-white">Rarity (Smallest Edition)</option>
+                  <option value="price-low" className="bg-white text-stone-900 dark:bg-[#14161A] dark:text-white">Price: Low to High</option>
+                  <option value="price-high" className="bg-white text-stone-900 dark:bg-[#14161A] dark:text-white">Price: High to Low</option>
                 </select>
               </div>
             </div>
@@ -153,12 +153,12 @@ export const ShopPage: React.FC = () => {
           
           {/* Filter Sidebar */}
           <aside
-            className={`lg:block bg-[#14161A] rounded-2xl border border-white/10 shadow-2xl p-6 space-y-6 ${
+            className={`lg:block bg-white dark:bg-[#14161A] rounded-2xl border border-stone-200 dark:border-white/10 shadow-lg dark:shadow-2xl p-6 space-y-6 ${
               isMobileFilterOpen ? 'block fixed inset-4 z-50 overflow-y-auto lg:relative lg:inset-auto' : 'hidden'
             }`}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <div className="flex items-center gap-2 font-condensed font-bold text-base text-white uppercase tracking-wider">
+            <div className="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-white/10">
+              <div className="flex items-center gap-2 font-condensed font-bold text-base text-[#0B0C10] dark:text-white uppercase tracking-wider">
                 <Filter className="w-4 h-4 text-[#C6A45E]" />
                 <span>Atelier Filter</span>
               </div>
@@ -172,7 +172,7 @@ export const ShopPage: React.FC = () => {
 
             {/* Keyword Search */}
             <div>
-              <label className="block text-xs font-mono font-bold text-stone-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-mono font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-2">
                 Search Creations
               </label>
               <div className="relative">
@@ -181,7 +181,7 @@ export const ShopPage: React.FC = () => {
                   placeholder="Tourbillon, calfskin, marble..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-stone-400 focus:outline-none focus:border-[#C6A45E]"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-stone-50 dark:bg-white/5 border border-stone-300 dark:border-white/15 text-xs text-[#0B0C10] dark:text-white placeholder-stone-400 focus:outline-none focus:border-[#C6A45E]"
                 />
                 <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
               </div>
@@ -189,7 +189,7 @@ export const ShopPage: React.FC = () => {
 
             {/* Categories */}
             <div>
-              <label className="block text-xs font-mono font-bold text-stone-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-mono font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-2">
                 Discipline
               </label>
               <div className="space-y-1">
@@ -197,8 +197,8 @@ export const ShopPage: React.FC = () => {
                   onClick={() => setSelectedCategory('All')}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-between transition-colors ${
                     selectedCategory === 'All'
-                      ? 'bg-white/15 text-white font-bold border border-[#C6A45E]/40'
-                      : 'text-stone-400 hover:bg-white/5 hover:text-white'
+                      ? 'bg-stone-200 text-[#0B0C10] font-bold border border-[#C6A45E]/40 dark:bg-white/15 dark:text-white'
+                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/5 hover:text-[#0B0C10] dark:hover:text-white'
                   }`}
                 >
                   <span>All 20 Pieces</span>
@@ -211,8 +211,8 @@ export const ShopPage: React.FC = () => {
                     onClick={() => setSelectedCategory(cat.name)}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-between transition-colors ${
                       selectedCategory === cat.name
-                        ? 'bg-white/15 text-white font-bold border border-[#C6A45E]/40'
-                        : 'text-stone-400 hover:bg-white/5 hover:text-white'
+                        ? 'bg-stone-200 text-[#0B0C10] font-bold border border-[#C6A45E]/40 dark:bg-white/15 dark:text-white'
+                        : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/5 hover:text-[#0B0C10] dark:hover:text-white'
                     }`}
                   >
                     <span>{cat.name}</span>
@@ -225,10 +225,10 @@ export const ShopPage: React.FC = () => {
             {/* Price Max Slider */}
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="text-xs font-mono font-bold text-stone-300 uppercase tracking-wider">
+                <label className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider">
                   Allocation Cap
                 </label>
-                <span className="text-xs font-condensed font-bold text-white">
+                <span className="text-xs font-condensed font-bold text-[#0B0C10] dark:text-white">
                   ₹{priceMax.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -249,26 +249,26 @@ export const ShopPage: React.FC = () => {
             </div>
 
             {/* Toggles */}
-            <div className="space-y-2 pt-2 border-t border-aurelia-borderSubtle">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
+            <div className="space-y-2 pt-2 border-t border-stone-200 dark:border-white/10">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700 dark:text-stone-300">
                 <input
                   type="checkbox"
                   checked={onlyLimited}
                   onChange={(e) => setOnlyLimited(e.target.checked)}
-                  className="rounded text-aurelia-gold focus:ring-aurelia-gold w-4 h-4 accent-aurelia-gold"
+                  className="rounded text-[#C6A45E] focus:ring-[#C6A45E] w-4 h-4 accent-[#C6A45E]"
                 />
                 <span className="flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-aurelia-gold" />
+                  <Award className="w-3.5 h-3.5 text-[#C6A45E]" />
                   <span>Ultra-Rare (≤ 20 Pieces Run)</span>
                 </span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
+              <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700 dark:text-stone-300">
                 <input
                   type="checkbox"
                   checked={onlyWishlist}
                   onChange={(e) => setOnlyWishlist(e.target.checked)}
-                  className="rounded text-aurelia-gold focus:ring-aurelia-gold w-4 h-4 accent-aurelia-gold"
+                  className="rounded text-[#C6A45E] focus:ring-[#C6A45E] w-4 h-4 accent-[#C6A45E]"
                 />
                 <span>Private Wishlist ({wishlist.length})</span>
               </label>
@@ -277,7 +277,7 @@ export const ShopPage: React.FC = () => {
             {isMobileFilterOpen && (
               <button
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="w-full py-2.5 rounded bg-aurelia-obsidian text-aurelia-gold font-bold text-xs uppercase tracking-widest"
+                className="w-full py-2.5 rounded bg-[#0B0C0E] dark:bg-white text-[#C6A45E] dark:text-[#0B0C0E] font-bold text-xs uppercase tracking-widest"
               >
                 Apply Filters & Close
               </button>
@@ -287,19 +287,19 @@ export const ShopPage: React.FC = () => {
           {/* Products Grid */}
           <div className="lg:col-span-3">
             {filteredProducts.length === 0 ? (
-              <div className="bg-white rounded-xl border border-aurelia-border shadow-luxury p-12 text-center flex flex-col items-center justify-center">
-                <div className="w-14 h-14 rounded-full bg-aurelia-alabaster border border-aurelia-border flex items-center justify-center text-aurelia-gold mb-4">
+              <div className="bg-white dark:bg-[#14161A] rounded-2xl border border-stone-200 dark:border-white/10 shadow-lg p-12 text-center flex flex-col items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-white/10 flex items-center justify-center text-[#C6A45E] mb-4">
                   <Search className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif font-bold text-2xl text-aurelia-obsidian mb-2">
+                <h3 className="font-condensed font-bold text-2xl text-[#0B0C10] dark:text-white uppercase mb-2">
                   No creations matched your criteria
                 </h3>
-                <p className="text-xs text-stone-500 max-w-sm mb-6 leading-relaxed">
+                <p className="text-xs text-stone-600 dark:text-stone-400 max-w-sm mb-6 leading-relaxed">
                   Adjust your price threshold, clear your search keyword, or view our complete catalog.
                 </p>
                 <button
                   onClick={resetFilters}
-                  className="px-6 py-2.5 rounded bg-aurelia-obsidian text-aurelia-gold font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-black transition-colors"
+                  className="px-6 py-2.5 rounded-xl bg-[#0B0C0E] dark:bg-white text-[#C6A45E] dark:text-[#0B0C0E] font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-black transition-colors"
                 >
                   Reset All Filters
                 </button>

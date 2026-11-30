@@ -10,18 +10,21 @@ import {
   Navigation,
   Lock,
   LogOut,
-  Sparkles,
   MapPin,
   ChevronDown,
-  ShieldCheck
+  ShieldCheck,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { PRODUCTS, FALLBACK_IMAGE } from '../data/products';
 
 export const Navbar: React.FC = () => {
   const { cartCount, wishlist, setIsCartOpen } = useCart();
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -262,17 +265,47 @@ export const Navbar: React.FC = () => {
               )}
             </button>
 
+            {/* White (Light) / Dark Mode Switcher */}
+            <button
+              onClick={toggleTheme}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 hover:border-[#C6A45E]/50 bg-white/5 hover:bg-white/10 text-stone-200 transition-all text-xs font-mono"
+              title={`Switch to ${theme === 'light' ? 'Obsidian Dark' : 'Alabaster White'} Mode`}
+              aria-label="Toggle Theme"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-[#C6A45E]" />
+                  <span className="hidden sm:inline font-bold">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="hidden sm:inline font-bold">White</span>
+                </>
+              )}
+            </button>
+
             {/* MEMBER AUTH STATE // LOGGED OUT VS LOGGED IN */}
             {isAuthenticated && user ? (
               // LOGGED IN MEMBER PILL & DROPDOWN
               <div ref={userMenuRef} className="relative">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-full bg-[#C6A45E]/15 hover:bg-[#C6A45E]/25 border border-[#C6A45E]/50 text-[#C6A45E] transition-all shadow-md group"
+                  className="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-full bg-[#C6A45E]/15 hover:bg-[#C6A45E]/25 border border-[#C6A45E]/50 text-[#C6A45E] transition-all shadow-md group"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#C6A45E] group-hover:rotate-12 transition-transform" />
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.fullName}
+                      className="w-5 h-5 rounded-full object-cover border border-[#C6A45E]"
+                    />
+                  ) : (
+                    <span className="w-5 h-5 rounded-full bg-[#C6A45E] text-[#0B0C0E] text-[10px] font-bold flex items-center justify-center font-mono">
+                      {firstName.charAt(0)}
+                    </span>
+                  )}
                   <span className="font-mono text-xs font-bold tracking-wider uppercase">
-                    ✦ {firstName} • VIP
+                    ✦ {firstName}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#C6A45E] opacity-75" />
                 </button>
@@ -434,6 +467,20 @@ export const Navbar: React.FC = () => {
                 </Link>
               </>
             )}
+          </div>
+
+          {/* Mobile Theme Switcher */}
+          <div className="pt-2">
+            <button
+              onClick={toggleTheme}
+              className="w-full py-2.5 px-4 rounded-xl border border-white/10 bg-white/5 flex items-center justify-between text-xs font-mono text-stone-200"
+            >
+              <span>Theme Mode:</span>
+              <span className="flex items-center gap-1.5 font-bold text-[#C6A45E]">
+                {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
+                <span>{theme === 'dark' ? 'Obsidian Dark' : 'Alabaster White'}</span>
+              </span>
+            </button>
           </div>
         </div>
       )}

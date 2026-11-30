@@ -225,9 +225,9 @@ export const ProductDetailPage: React.FC = () => {
 
 
         {/* ========================================================
-            RIGHT ~35% CRISP PURE WHITE (#FFFFFF) PURCHASE & SPECS PANEL
+            RIGHT ~35% CRISP PURE WHITE / OBSIDIAN PURCHASE & SPECS PANEL
             ======================================================== */}
-        <div className="flex-1 lg:w-[35%] bg-white text-[#0B0C0E] p-6 sm:p-10 lg:p-12 flex flex-col justify-between overflow-y-auto">
+        <div className="flex-1 lg:w-[35%] bg-white dark:bg-[#12141A] text-[#0B0C0E] dark:text-[#F5F5F2] p-6 sm:p-10 lg:p-12 flex flex-col justify-between overflow-y-auto transition-colors duration-300">
           
           <div className="space-y-6">
             
@@ -239,13 +239,13 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Bold Architectural Display Title */}
-              <h1 className="font-condensed font-black text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-[#0B0C0E] leading-[0.95]">
+              <h1 className="font-condensed font-black text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-[#0B0C0E] dark:text-white leading-[0.95]">
                 {product.architecturalTitle || product.name}
               </h1>
 
               {/* Scarcity Bar */}
-              <div className="p-3 bg-stone-50 rounded-xl border border-stone-200/70 flex items-center justify-between text-xs font-mono">
-                <span className="font-bold text-[#0B0C0E]">
+              <div className="p-3 bg-stone-50 dark:bg-black/40 rounded-xl border border-stone-200/70 dark:border-white/10 flex items-center justify-between text-xs font-mono">
+                <span className="font-bold text-[#0B0C0E] dark:text-white">
                   Edition 04 of {product.editionNumber}
                 </span>
                 <span className="text-[#C6A45E] font-bold">
@@ -255,16 +255,16 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             {/* Price & White Glove Delivery */}
-            <div className="border-b border-stone-200 pb-5">
+            <div className="border-b border-stone-200 dark:border-white/10 pb-5">
               <div className="flex items-baseline gap-2">
-                <span className="font-condensed font-bold text-3xl sm:text-4xl text-[#0B0C0E]">
+                <span className="font-condensed font-bold text-3xl sm:text-4xl text-[#0B0C0E] dark:text-white">
                   ₹{product.price.toLocaleString('en-IN')}
                 </span>
                 <span className="text-sm font-sans text-stone-400 line-through">
                   ₹{product.originalPrice.toLocaleString('en-IN')}
                 </span>
               </div>
-              <p className="text-xs font-mono text-stone-500 mt-1 uppercase">
+              <p className="text-xs font-mono text-stone-500 dark:text-stone-400 mt-1 uppercase">
                 INCL. INSURED WHITE-GLOVE ARMORED DELIVERY
               </p>
             </div>
@@ -272,8 +272,8 @@ export const ProductDetailPage: React.FC = () => {
             {/* Color / Variant Selector */}
             {product.colors && product.colors.length > 0 && (
               <div className="space-y-2">
-                <span className="text-xs font-mono text-stone-400 uppercase font-bold">
-                  Bespoke Atelier Finish: <span className="text-black font-sans">{selectedColor}</span>
+                <span className="text-xs font-mono text-stone-500 dark:text-stone-400 uppercase font-bold">
+                  Bespoke Atelier Finish: <span className="text-black dark:text-white font-sans">{selectedColor}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   {product.colors.map((c) => (
@@ -282,8 +282,8 @@ export const ProductDetailPage: React.FC = () => {
                       onClick={() => setSelectedColor(c.name)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                         selectedColor === c.name
-                          ? 'border-black bg-stone-100 font-bold'
-                          : 'border-stone-200 text-stone-600 hover:border-stone-400'
+                          ? 'border-black dark:border-[#C6A45E] bg-stone-100 dark:bg-white/10 font-bold text-[#0B0C0E] dark:text-white'
+                          : 'border-stone-200 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-white/30'
                       }`}
                     >
                       <span className="w-3 h-3 rounded-full" style={{ backgroundColor: c.hex }} />
@@ -307,8 +307,8 @@ export const ProductDetailPage: React.FC = () => {
                 }}
                 className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all ${
                   isFavorited
-                    ? 'border-[#C6A45E] bg-stone-50 text-[#C6A45E]'
-                    : 'border-stone-200 text-stone-700 hover:border-black'
+                    ? 'border-[#C6A45E] bg-stone-50 dark:bg-white/5 text-[#C6A45E]'
+                    : 'border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300 hover:border-black dark:hover:border-white'
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current text-[#C6A45E]' : ''}`} />
@@ -317,7 +317,7 @@ export const ProductDetailPage: React.FC = () => {
 
               <button
                 onClick={handleShare}
-                className="py-2.5 px-4 rounded-xl border border-stone-200 hover:border-black text-stone-700 text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all"
+                className="py-2.5 px-4 rounded-xl border border-stone-200 dark:border-white/15 hover:border-black dark:hover:border-white text-stone-700 dark:text-stone-300 text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all"
               >
                 <Share2 className="w-4 h-4" />
                 <span>SHARE PIECE</span>
@@ -331,7 +331,7 @@ export const ProductDetailPage: React.FC = () => {
                   addToCart(product, 1, selectedColor);
                   showToast(`Allocated "${product.name}" to Private Bag`);
                 }}
-                className="w-full py-4 rounded-xl bg-[#0B0C0E] hover:bg-black text-white font-condensed font-bold text-base tracking-widest uppercase transition-all shadow-luxury flex items-center justify-center gap-2 hover:scale-[1.01]"
+                className="w-full py-4 rounded-xl bg-[#0B0C0E] hover:bg-black text-white dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#C6A45E] font-condensed font-bold text-base tracking-widest uppercase transition-all shadow-luxury flex items-center justify-center gap-2 hover:scale-[1.01]"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>ADD TO PRIVATE BAG</span>
@@ -339,7 +339,7 @@ export const ProductDetailPage: React.FC = () => {
 
               <button
                 onClick={handleAcquireNow}
-                className="w-full py-3.5 rounded-xl border-2 border-[#C6A45E] bg-[#F8F5EE] hover:bg-[#C6A45E] text-[#0B0C0E] hover:text-black font-condensed font-bold text-sm tracking-wider uppercase transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-xl border-2 border-[#C6A45E] bg-[#F8F5EE] dark:bg-[#C6A45E]/10 hover:bg-[#C6A45E] text-[#0B0C0E] dark:text-[#C6A45E] hover:text-black dark:hover:text-black font-condensed font-bold text-sm tracking-wider uppercase transition-all flex items-center justify-center gap-2"
               >
                 <span>ACQUIRE ALLOCATION NOW</span>
                 <ArrowRight className="w-4 h-4" />
@@ -347,13 +347,13 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             {/* Interactive Accordion Rows */}
-            <div className="space-y-2 pt-4 border-t border-stone-200 text-xs">
+            <div className="space-y-2 pt-4 border-t border-stone-200 dark:border-white/10 text-xs">
               
               {/* Row 1: Technical Details & Materials */}
-              <div className="border border-stone-200 rounded-xl overflow-hidden">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setActiveAccordion(activeAccordion === 'specs' ? '' : 'specs')}
-                  className="w-full p-3.5 bg-stone-50 hover:bg-stone-100 flex items-center justify-between font-bold text-left text-[#0B0C0E] transition-colors"
+                  className="w-full p-3.5 bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-between font-bold text-left text-[#0B0C0E] dark:text-white transition-colors"
                 >
                   <div className="flex items-center gap-2 font-mono uppercase">
                     <Sliders className="w-3.5 h-3.5 text-[#C6A45E]" />
@@ -362,22 +362,22 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="font-mono text-sm">{activeAccordion === 'specs' ? '−' : '+'}</span>
                 </button>
                 {activeAccordion === 'specs' && (
-                  <div className="p-4 bg-white space-y-2 border-t border-stone-100">
+                  <div className="p-4 bg-white dark:bg-[#16181E] space-y-2 border-t border-stone-100 dark:border-white/10">
                     {product.specs.map((s, idx) => (
-                      <div key={idx} className="flex justify-between py-1 border-b border-stone-100 text-xs">
-                        <span className="text-stone-400">{s.label}:</span>
-                        <span className="font-medium text-black text-right">{s.value}</span>
+                      <div key={idx} className="flex justify-between py-1 border-b border-stone-100 dark:border-white/5 text-xs">
+                        <span className="text-stone-500 dark:text-stone-400">{s.label}:</span>
+                        <span className="font-medium text-black dark:text-white text-right">{s.value}</span>
                       </div>
                     ))}
                     <div className="pt-2">
-                      <span className="text-[10px] font-mono text-stone-400 uppercase font-bold block mb-1">
+                      <span className="text-[10px] font-mono text-stone-500 dark:text-stone-400 uppercase font-bold block mb-1">
                         Curated Metallurgy & Origins:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {product.materials.map((m, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] bg-stone-100 px-2 py-0.5 rounded text-stone-700"
+                            className="text-[10px] bg-stone-100 dark:bg-white/10 px-2 py-0.5 rounded text-stone-700 dark:text-stone-300"
                           >
                             {m}
                           </span>
@@ -389,10 +389,10 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Row 2: 100% Website Exclusive */}
-              <div className="border border-stone-200 rounded-xl overflow-hidden">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setActiveAccordion(activeAccordion === 'exclusive' ? '' : 'exclusive')}
-                  className="w-full p-3.5 bg-stone-50 hover:bg-stone-100 flex items-center justify-between font-bold text-left text-[#0B0C0E] transition-colors"
+                  className="w-full p-3.5 bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-between font-bold text-left text-[#0B0C0E] dark:text-white transition-colors"
                 >
                   <div className="flex items-center gap-2 font-mono uppercase">
                     <Lock className="w-3.5 h-3.5 text-[#C6A45E]" />
@@ -401,17 +401,17 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="font-mono text-sm">{activeAccordion === 'exclusive' ? '−' : '+'}</span>
                 </button>
                 {activeAccordion === 'exclusive' && (
-                  <div className="p-4 bg-white text-xs text-stone-600 leading-relaxed border-t border-stone-100">
+                  <div className="p-4 bg-white dark:bg-[#16181E] text-xs text-stone-600 dark:text-stone-300 leading-relaxed border-t border-stone-100 dark:border-white/10">
                     This creation is strictly direct-to-collector. It is never sold or listed on Amazon, Flipkart, multi-brand retailers, or any shopping app. Each exemplar is paired directly with the collector’s private ledger.
                   </div>
                 )}
               </div>
 
               {/* Row 3: Schedule Private Concierge Handover */}
-              <div className="border border-stone-200 rounded-xl overflow-hidden">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setActiveAccordion(activeAccordion === 'schedule' ? '' : 'schedule')}
-                  className="w-full p-3.5 bg-stone-50 hover:bg-stone-100 flex items-center justify-between font-bold text-left text-[#0B0C0E] transition-colors"
+                  className="w-full p-3.5 bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-between font-bold text-left text-[#0B0C0E] dark:text-white transition-colors"
                 >
                   <div className="flex items-center gap-2 font-mono uppercase">
                     <Calendar className="w-3.5 h-3.5 text-[#C6A45E]" />
@@ -420,7 +420,7 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="font-mono text-sm">{activeAccordion === 'schedule' ? '−' : '+'}</span>
                 </button>
                 {activeAccordion === 'schedule' && (
-                  <div className="p-4 bg-white text-xs text-stone-600 space-y-2 border-t border-stone-100">
+                  <div className="p-4 bg-white dark:bg-[#16181E] text-xs text-stone-600 dark:text-stone-300 space-y-2 border-t border-stone-100 dark:border-white/10">
                     <p>
                       Delivered via armored Mercedes-Maybach GLS with temperature-controlled interior and biometric verification. You may pick your handover date and time during checkout.
                     </p>
@@ -435,10 +435,10 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Row 4: Numbered Certificate of Authenticity */}
-              <div className="border border-stone-200 rounded-xl overflow-hidden">
+              <div className="border border-stone-200 dark:border-white/10 rounded-xl overflow-hidden">
                 <button
                   onClick={() => setActiveAccordion(activeAccordion === 'cert' ? '' : 'cert')}
-                  className="w-full p-3.5 bg-stone-50 hover:bg-stone-100 flex items-center justify-between font-bold text-left text-[#0B0C0E] transition-colors"
+                  className="w-full p-3.5 bg-stone-50 dark:bg-white/5 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-between font-bold text-left text-[#0B0C0E] dark:text-white transition-colors"
                 >
                   <div className="flex items-center gap-2 font-mono uppercase">
                     <Award className="w-3.5 h-3.5 text-[#C6A45E]" />
@@ -447,13 +447,13 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="font-mono text-sm">{activeAccordion === 'cert' ? '−' : '+'}</span>
                 </button>
                 {activeAccordion === 'cert' && (
-                  <div className="p-4 bg-white text-xs space-y-2 border-t border-stone-100">
-                    <p className="text-stone-600">
+                  <div className="p-4 bg-white dark:bg-[#16181E] text-xs space-y-2 border-t border-stone-100 dark:border-white/10">
+                    <p className="text-stone-600 dark:text-stone-300">
                       Accompanied by an individual laser-engraved titanium card and wax seal certifying origin in {product.provenance}.
                     </p>
                     <button
                       onClick={() => setIsCertOpen(true)}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#0B0C0E] text-white text-xs font-mono font-bold hover:bg-[#C6A45E] hover:text-black transition-colors"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0B0C0E] dark:bg-white text-white dark:text-[#0B0C0E] text-xs font-mono font-bold hover:bg-[#C6A45E] dark:hover:bg-[#C6A45E] transition-colors"
                     >
                       Preview Certificate Document
                     </button>
@@ -466,10 +466,10 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Footer Security Badges */}
-          <div className="pt-6 border-t border-stone-200 flex items-center justify-between text-[11px] font-mono text-stone-400">
+          <div className="pt-6 border-t border-stone-200 dark:border-white/10 flex items-center justify-between text-[11px] font-mono text-stone-400">
             <span>VAULT ID: {product.sku}</span>
-            <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>INSURED TRANSIT</span>
             </div>
           </div>

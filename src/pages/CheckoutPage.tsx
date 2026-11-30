@@ -298,7 +298,7 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#FAFAFA] min-h-screen py-10 font-ui">
+    <div className="w-full bg-[#FAFAFA] dark:bg-[#090A0D] text-[#0B0C10] dark:text-white min-h-screen py-10 font-ui transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Exclusivity Golden Top Notice */}
@@ -317,21 +317,21 @@ export const CheckoutPage: React.FC = () => {
         {/* Top Header & Mode Toggle */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="font-serif font-bold text-3xl sm:text-5xl text-aurelia-obsidian tracking-tight">
+            <h1 className="font-serif font-bold text-3xl sm:text-5xl text-aurelia-obsidian dark:text-white tracking-tight">
               White-Glove Handover Desk
             </h1>
-            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+            <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
               Direct vault allocation with armored vehicle GPS tracking upon order confirmation
             </p>
           </div>
 
-          <div className="inline-flex p-1 bg-stone-200/80 rounded-lg">
+          <div className="inline-flex p-1 bg-stone-200/80 dark:bg-white/10 rounded-lg">
             <button
               onClick={() => setActiveTab('standard')}
               className={`px-4 py-1.5 rounded text-xs font-bold transition-all ${
                 activeTab === 'standard'
                   ? 'bg-white text-aurelia-obsidian shadow-sm'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
               2-Column Handover Form
@@ -341,7 +341,7 @@ export const CheckoutPage: React.FC = () => {
               className={`px-4 py-1.5 rounded text-xs font-bold transition-all ${
                 activeTab === 'iframe'
                   ? 'bg-white text-aurelia-obsidian shadow-sm'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
               Direct Google Form Iframe
@@ -351,14 +351,14 @@ export const CheckoutPage: React.FC = () => {
 
         {/* Tab 2: Direct Google Form Backup */}
         {activeTab === 'iframe' ? (
-          <div className="bg-white rounded-2xl border border-aurelia-border shadow-luxury p-6 sm:p-10 max-w-4xl mx-auto">
-            <div className="flex items-center justify-between pb-6 mb-6 border-b border-aurelia-borderSubtle">
+          <div className="bg-white dark:bg-[#12141A] rounded-2xl border border-aurelia-border dark:border-[#C6A45E]/20 shadow-luxury p-6 sm:p-10 max-w-4xl mx-auto">
+            <div className="flex items-center justify-between pb-6 mb-6 border-b border-aurelia-borderSubtle dark:border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-aurelia-goldLight border border-aurelia-goldBorder flex items-center justify-center text-aurelia-goldDark">
+                <div className="w-10 h-10 rounded bg-aurelia-goldLight dark:bg-white/10 border border-aurelia-goldBorder dark:border-[#C6A45E]/30 flex items-center justify-center text-aurelia-goldDark dark:text-[#C6A45E]">
                   <Sheet className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-bold text-lg text-aurelia-obsidian">
+                  <h3 className="font-serif font-bold text-lg text-aurelia-obsidian dark:text-white">
                     Direct Embedded Google Form
                   </h3>
                   <p className="text-xs text-stone-400">
@@ -368,7 +368,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
               <button
                 onClick={copyIframe}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/20 text-xs font-bold text-stone-700 dark:text-stone-200 transition-colors"
               >
                 {copiedSnippet ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedSnippet ? 'Copied' : 'Copy Iframe Code'}</span>
@@ -376,7 +376,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Live Google Form Iframe Container */}
-            <div className="w-full rounded-2xl overflow-hidden border border-aurelia-border shadow-inner bg-white">
+            <div className="w-full rounded-2xl overflow-hidden border border-aurelia-border dark:border-white/10 shadow-inner bg-white">
               <iframe
                 src={GOOGLE_FORM_CONFIG.IFRAME_URL}
                 width="100%"
@@ -398,11 +398,11 @@ export const CheckoutPage: React.FC = () => {
           <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Left Column: Address & White-Glove Handover Form */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-aurelia-border shadow-luxury p-6 sm:p-8 space-y-6">
+            <div className="lg:col-span-7 bg-white dark:bg-[#12141A] rounded-2xl border border-aurelia-border dark:border-[#C6A45E]/20 shadow-luxury p-6 sm:p-8 space-y-6 transition-colors duration-300">
               
               {/* Address Type Toggle Pills */}
               <div>
-                <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2.5">
+                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-2.5">
                   Handover Location Type
                 </label>
                 <div className="flex gap-3">
@@ -411,8 +411,8 @@ export const CheckoutPage: React.FC = () => {
                     onClick={() => setAddressType('Residence')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold border transition-all ${
                       addressType === 'Residence'
-                        ? 'bg-aurelia-obsidian text-aurelia-gold border-aurelia-obsidian shadow-sm'
-                        : 'bg-white text-stone-700 border-aurelia-border hover:border-stone-400'
+                        ? 'bg-aurelia-obsidian dark:bg-white text-aurelia-gold dark:text-[#0B0C0E] border-aurelia-obsidian dark:border-white shadow-sm'
+                        : 'bg-white dark:bg-white/5 text-stone-700 dark:text-stone-300 border-aurelia-border dark:border-white/10 hover:border-stone-400'
                     }`}
                   >
                     <Home className="w-4 h-4" />
@@ -424,8 +424,8 @@ export const CheckoutPage: React.FC = () => {
                     onClick={() => setAddressType('Private Office')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold border transition-all ${
                       addressType === 'Private Office'
-                        ? 'bg-aurelia-obsidian text-aurelia-gold border-aurelia-obsidian shadow-sm'
-                        : 'bg-white text-stone-700 border-aurelia-border hover:border-stone-400'
+                        ? 'bg-aurelia-obsidian dark:bg-white text-aurelia-gold dark:text-[#0B0C0E] border-aurelia-obsidian dark:border-white shadow-sm'
+                        : 'bg-white dark:bg-white/5 text-stone-700 dark:text-stone-300 border-aurelia-border dark:border-white/10 hover:border-stone-400'
                     }`}
                   >
                     <Briefcase className="w-4 h-4" />
