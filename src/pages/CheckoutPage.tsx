@@ -80,61 +80,81 @@ export const CheckoutPage: React.FC = () => {
     }
   }, [user]);
 
-  // Handle Real Live Browser GPS Location Detection
+  // Handle Real Live Browser GPS Location Detection & Nominatim Reverse Geocoding
   const handleDetectGps = () => {
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by this browser.');
+      alert('Geolocation is not supported by your browser.');
       return;
     }
 
     setIsDetectingGps(true);
-    setGpsStatus('Locking onto satellite constellation…');
+    setGpsStatus('Accessing high-accuracy GPS coordinates…');
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const coords: [number, number] = [lat, lng];
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const coords: [number, number] = [latitude, longitude];
+
+        // Save exact [latitude, longitude] pair for /track destination pin
         setDetectedCoords(coords);
         localStorage.setItem('maison_user_live_coords', JSON.stringify(coords));
 
         try {
+          // Reverse-geocode latitude and longitude using OpenStreetMap's Nominatim API
           const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
           );
+
           if (res.ok) {
             const data = await res.json();
             const addr = data.address || {};
-            const dCity = addr.city || addr.town || addr.village || addr.county;
-            const dState = addr.state;
-            const dPostcode = addr.postcode;
-            const dRoad = addr.road || addr.suburb || addr.neighbourhood;
-            const displayName = data.display_name?.split(',').slice(0, 3).join(',') || '';
 
+            // Extract city, state, pin code, and address components
+            const dCity = addr.city || addr.town || addr.village || addr.county || addr.state_district || '';
+            const dState = addr.state || '';
+            const dPincode = addr.postcode || '';
+            const dLocality = addr.suburb || addr.neighbourhood || addr.road || '';
+
+            // Formulate clean street address
+            const streetComponents = [
+              addr.house_number || addr.building,
+              addr.road,
+              addr.suburb || addr.neighbourhood
+            ].filter(Boolean);
+
+            const dFullAddress = streetComponents.length > 0
+              ? streetComponents.join(', ')
+              : (data.display_name?.split(',').slice(0, 4).join(',') || data.display_name || '');
+
+            // Auto-fill City, State, Pin code, and Full Address inputs
             if (dCity) setCity(dCity);
             if (dState) setState(dState);
-            if (dPostcode) setPincode(dPostcode);
-            if (dRoad) setLocality(dRoad);
-            if (displayName) {
-              setFullAddress(`${displayName} (GPS Locked: ${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-            }
-          }
-        } catch {
-          // If reverse-geocoding fails, retain current address and append GPS tag
-          setFullAddress((prev) => `${prev} [Live GPS: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E]`);
-        }
+            if (dPincode) setPincode(dPincode);
+            if (dLocality) setLocality(dLocality);
+            if (dFullAddress) setFullAddress(dFullAddress);
 
-        setGpsStatus(`Satellite Locked: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`);
-        setIsDetectingGps(false);
-        showToast(`Live GPS Destination Saved (${lat.toFixed(4)}°, ${lng.toFixed(4)}°)`);
+            setGpsStatus(`GPS Locked: ${latitude.toFixed(4)}° N, ${longitude.toFixed(4)}° E • ${dCity || 'Address Auto-Filled'}`);
+            showToast(`📍 Live GPS Detected: ${dCity ? `${dCity}, ` : ''}${dState} (${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°)`);
+          } else {
+            setGpsStatus(`GPS Locked: ${latitude.toFixed(4)}° N, ${longitude.toFixed(4)}° E`);
+            showToast(`📍 Coordinates Saved: ${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°`);
+          }
+        } catch (fetchErr) {
+          console.warn('Nominatim reverse-geocoding fetch error:', fetchErr);
+          setGpsStatus(`GPS Locked: ${latitude.toFixed(4)}° N, ${longitude.toFixed(4)}° E`);
+          showToast(`📍 Coordinates Saved: ${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°`);
+        } finally {
+          setIsDetectingGps(false);
+        }
       },
       (err) => {
         console.warn('Geolocation access error:', err);
         setIsDetectingGps(false);
-        setGpsStatus('Location permission denied or timed out. Using address defaults.');
-        showToast('GPS access permission declined. Using manual address.');
+        setGpsStatus('Location permission denied or timed out.');
+        showToast('GPS permission denied. Please enter address manually.');
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   };
 
@@ -250,7 +270,14 @@ export const CheckoutPage: React.FC = () => {
         deliveryDate: scheduleDelivery ? deliveryDate : undefined,
         deliveryTime: scheduleDelivery ? deliveryTime : undefined,
         orderNote: orderNote || undefined,
-        userCoords: detectedCoords || undefined
+        userCoords: detectedCoords || (() => {
+          try {
+            const saved = localStorage.getItem('maison_user_live_coords');
+            return saved ? JSON.parse(saved) : undefined;
+          } catch {
+            return undefined;
+          }
+        })()
       }
     };
 
@@ -420,12 +447,12 @@ export const CheckoutPage: React.FC = () => {
                       </span>
                       {detectedCoords && (
                         <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-mono border border-emerald-500/30">
-                          LOCKED
+                          LOCKED ({detectedCoords[0].toFixed(3)}°, {detectedCoords[1].toFixed(3)}°)
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-stone-300 font-sans mt-0.5">
-                      {gpsStatus || 'Capture exact coordinates for real-world Maybach GPS tracking'}
+                      {gpsStatus || 'Auto-fills City, State, PIN & Address via OpenStreetMap Nominatim and syncs with live Maybach tracking'}
                     </p>
                   </div>
                 </div>
@@ -434,10 +461,11 @@ export const CheckoutPage: React.FC = () => {
                   type="button"
                   onClick={handleDetectGps}
                   disabled={isDetectingGps}
-                  className="px-4 py-2 rounded-lg bg-[#C6A45E] hover:bg-[#d8b874] text-[#0B0C0E] font-condensed font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md flex-shrink-0 hover:scale-[1.02]"
+                  className="px-5 py-2.5 rounded-lg bg-[#C6A45E] hover:bg-[#d8b874] text-[#0B0C0E] font-condensed font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md flex-shrink-0 hover:scale-[1.02] cursor-pointer"
+                  title="Detect live browser GPS coordinates and reverse-geocode address"
                 >
                   <Navigation className={`w-3.5 h-3.5 ${isDetectingGps ? 'animate-spin' : ''}`} />
-                  <span>{isDetectingGps ? 'Locking Coordinates…' : '📍 Detect My Live GPS Location'}</span>
+                  <span>{isDetectingGps ? 'Detecting Coordinates…' : '📍 Detect My Live GPS Location'}</span>
                 </button>
               </div>
 

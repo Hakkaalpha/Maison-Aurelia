@@ -196,11 +196,11 @@ export const TrackingPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Auto-activate live GPS if order contains real coordinates from Checkout
+  // Auto-activate live GPS if order contains real coordinates or saved in localStorage
   useEffect(() => {
-    if (order.address?.userCoords && order.address.userCoords.length === 2) {
+    if ((order.address?.userCoords && order.address.userCoords.length === 2) || liveCoords) {
       setIsLiveGpsActive(true);
-      showToast('📡 Geodesic Link: Destination pinned to your real checkout GPS location');
+      showToast('📡 Geodesic Link: Destination pinned to your real live GPS coordinates');
     }
   }, []);
 
