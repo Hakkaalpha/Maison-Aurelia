@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -14,14 +14,17 @@ import {
   Home,
   Briefcase,
   Lock,
-  Navigation
+  Navigation,
+  MapPin
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { GOOGLE_FORM_ACTION_URL, ENTRY_IDS, GOOGLE_FORM_CONFIG } from '../config/googleForm';
 import { FALLBACK_IMAGE } from '../data/products';
 import { OrderSummaryData } from '../types';
 
 export const CheckoutPage: React.FC = () => {
+  const { user, showToast } = useAuth();
   const {
     cart,
     removeFromCart,
@@ -42,14 +45,98 @@ export const CheckoutPage: React.FC = () => {
 
   // Address fields matching reference
   const [addressType, setAddressType] = useState<'Residence' | 'Private Office'>('Residence');
-  const [fullName, setFullName] = useState('Devraj S. Rathore');
-  const [mobile, setMobile] = useState('+91 98290 73910');
-  const [email, setEmail] = useState('devraj.rathore@heritage-office.com');
-  const [city, setCity] = useState('Jaipur');
-  const [state, setState] = useState('Rajasthan');
-  const [pincode, setPincode] = useState('302001');
-  const [locality, setLocality] = useState('Civil Lines Enclave');
-  const [fullAddress, setFullAddress] = useState('The Rathore Villa, 12 Jacob Road, Civil Lines');
+  const [fullName, setFullName] = useState(user?.fullName || 'Devraj S. Rathore');
+  const [mobile, setMobile] = useState(user?.mobile || '+91 98290 73910');
+  const [email, setEmail] = useState(user?.email || 'devraj.rathore@heritage-office.com');
+  const [city, setCity] = useState(user?.city || 'Jaipur');
+  const [state, setState] = useState(user?.state || 'Rajasthan');
+  const [pincode, setPincode] = useState(user?.pincode || '302001');
+  const [locality, setLocality] = useState(user?.locality || 'Civil Lines Enclave');
+  const [fullAddress, setFullAddress] = useState(user?.address || 'The Rathore Villa, 12 Jacob Road, Civil Lines');
+
+  // Real-time Live GPS Detection State
+  const [isDetectingGps, setIsDetectingGps] = useState(false);
+  const [detectedCoords, setDetectedCoords] = useState<[number, number] | null>(() => {
+    try {
+      const saved = localStorage.getItem('maison_user_live_coords');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+
+  // Sync member profile whenever user changes
+  useEffect(() => {
+    if (user) {
+      if (user.fullName) setFullName(user.fullName);
+      if (user.email) setEmail(user.email);
+      if (user.mobile) setMobile(user.mobile);
+      if (user.address) setFullAddress(user.address);
+      if (user.city) setCity(user.city);
+      if (user.state) setState(user.state);
+      if (user.pincode) setPincode(user.pincode);
+      if (user.locality) setLocality(user.locality);
+    }
+  }, [user]);
+
+  // Handle Real Live Browser GPS Location Detection
+  const handleDetectGps = () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by this browser.');
+      return;
+    }
+
+    setIsDetectingGps(true);
+    setGpsStatus('Locking onto satellite constellation…');
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const coords: [number, number] = [lat, lng];
+        setDetectedCoords(coords);
+        localStorage.setItem('maison_user_live_coords', JSON.stringify(coords));
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const dCity = addr.city || addr.town || addr.village || addr.county;
+            const dState = addr.state;
+            const dPostcode = addr.postcode;
+            const dRoad = addr.road || addr.suburb || addr.neighbourhood;
+            const displayName = data.display_name?.split(',').slice(0, 3).join(',') || '';
+
+            if (dCity) setCity(dCity);
+            if (dState) setState(dState);
+            if (dPostcode) setPincode(dPostcode);
+            if (dRoad) setLocality(dRoad);
+            if (displayName) {
+              setFullAddress(`${displayName} (GPS Locked: ${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+            }
+          }
+        } catch {
+          // If reverse-geocoding fails, retain current address and append GPS tag
+          setFullAddress((prev) => `${prev} [Live GPS: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E]`);
+        }
+
+        setGpsStatus(`Satellite Locked: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`);
+        setIsDetectingGps(false);
+        showToast(`Live GPS Destination Saved (${lat.toFixed(4)}°, ${lng.toFixed(4)}°)`);
+      },
+      (err) => {
+        console.warn('Geolocation access error:', err);
+        setIsDetectingGps(false);
+        setGpsStatus('Location permission denied or timed out. Using address defaults.');
+        showToast('GPS access permission declined. Using manual address.');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  };
 
   // Schedule White-Glove Handover Toggle
   const [scheduleDelivery, setScheduleDelivery] = useState(false);
@@ -162,7 +249,8 @@ export const CheckoutPage: React.FC = () => {
         scheduleDelivery,
         deliveryDate: scheduleDelivery ? deliveryDate : undefined,
         deliveryTime: scheduleDelivery ? deliveryTime : undefined,
-        orderNote: orderNote || undefined
+        orderNote: orderNote || undefined,
+        userCoords: detectedCoords || undefined
       }
     };
 
@@ -317,6 +405,40 @@ export const CheckoutPage: React.FC = () => {
                     <span>Private Office / Suite</span>
                   </button>
                 </div>
+              </div>
+
+              {/* Real Live GPS Location Detection Banner */}
+              <div className="p-4 rounded-xl bg-[#0B0C0E] text-white border border-[#C6A45E]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-lg bg-white/10 border border-[#C6A45E] flex items-center justify-center text-[#C6A45E] flex-shrink-0">
+                    <MapPin className="w-4 h-4 animate-bounce" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#C6A45E]">
+                        Satellite GPS Telemetry
+                      </span>
+                      {detectedCoords && (
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-mono border border-emerald-500/30">
+                          LOCKED
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-stone-300 font-sans mt-0.5">
+                      {gpsStatus || 'Capture exact coordinates for real-world Maybach GPS tracking'}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleDetectGps}
+                  disabled={isDetectingGps}
+                  className="px-4 py-2 rounded-lg bg-[#C6A45E] hover:bg-[#d8b874] text-[#0B0C0E] font-condensed font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md flex-shrink-0 hover:scale-[1.02]"
+                >
+                  <Navigation className={`w-3.5 h-3.5 ${isDetectingGps ? 'animate-spin' : ''}`} />
+                  <span>{isDetectingGps ? 'Locking Coordinates…' : '📍 Detect My Live GPS Location'}</span>
+                </button>
               </div>
 
               {/* Personal Details */}

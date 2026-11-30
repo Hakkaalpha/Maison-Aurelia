@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import L from 'leaflet';
@@ -37,6 +37,39 @@ interface CityRoute {
   distanceKm: number;
   initialMinutes: number;
 }
+
+// Dynamically generate a bespoke route from a nearby dispatch hub to real user coordinates
+const generateLiveRoute = (userCoords: [number, number], label?: string): CityRoute => {
+  const [uLat, uLng] = userCoords;
+  // Position vault hub ~3.5 km away in northwest quadrant
+  const vaultLat = uLat + 0.026;
+  const vaultLng = uLng - 0.021;
+
+  // Generate 16 realistic curved waypoints between vault and destination
+  const waypoints: [number, number][] = [];
+  const steps = 15;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    // Add subtle road curvature
+    const curveFactor = Math.sin(t * Math.PI) * 0.004;
+    const lat = vaultLat + (uLat - vaultLat) * t + curveFactor * 0.6;
+    const lng = vaultLng + (uLng - vaultLng) * t - curveFactor * 0.7;
+    waypoints.push([parseFloat(lat.toFixed(5)), parseFloat(lng.toFixed(5))]);
+  }
+
+  return {
+    id: 'live-gps',
+    name: 'Real Live GPS Location',
+    destinationLabel: label || 'Your Real-Time Geolocation Coordinates',
+    center: [(vaultLat + uLat) / 2, (vaultLng + uLng) / 2],
+    zoom: 13,
+    vaultCoord: [vaultLat, vaultLng],
+    destCoord: [uLat, uLng],
+    waypoints,
+    distanceKm: 3.6,
+    initialMinutes: 10
+  };
+};
 
 const CITIES: CityRoute[] = [
   {
@@ -140,8 +173,43 @@ export const TrackingPage: React.FC = () => {
   const { getActiveTrackingOrder } = useCart();
   const order = getActiveTrackingOrder();
 
+  const isGoogleMapsKeyAvailable = Boolean((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GOOGLE_MAPS_API_KEY);
+
   const [selectedCityId, setSelectedCityId] = useState<string>('jaipur');
-  const currentCity = CITIES.find((c) => c.id === selectedCityId) || CITIES[0];
+  const [isLiveGpsActive, setIsLiveGpsActive] = useState<boolean>(false);
+  const [liveCoords, setLiveCoords] = useState<[number, number] | null>(() => {
+    if (order.address?.userCoords && order.address.userCoords.length === 2) {
+      return order.address.userCoords;
+    }
+    const cached = localStorage.getItem('maison_user_live_coords');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length === 2) return parsed as [number, number];
+      } catch {}
+    }
+    return null;
+  });
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  // Auto-activate live GPS if order contains real coordinates from Checkout
+  useEffect(() => {
+    if (order.address?.userCoords && order.address.userCoords.length === 2) {
+      setIsLiveGpsActive(true);
+      showToast('📡 Geodesic Link: Destination pinned to your real checkout GPS location');
+    }
+  }, []);
+
+  const liveRoute = useMemo<CityRoute | null>(() => {
+    if (!liveCoords) return null;
+    return generateLiveRoute(liveCoords, order.address?.fullAddress);
+  }, [liveCoords, order.address?.fullAddress]);
+
+  const currentCity = (isLiveGpsActive && liveRoute) ? liveRoute : (CITIES.find((c) => c.id === selectedCityId) || CITIES[0]);
 
   // Simulation state
   const [progress, setProgress] = useState<number>(0.2); // Starts 20% on the route
@@ -162,6 +230,48 @@ export const TrackingPage: React.FC = () => {
   const remainingKm = Math.max(0, parseFloat(((1 - progress) * currentCity.distanceKm).toFixed(1)));
   const etaMinutes = Math.max(0, Math.ceil((1 - progress) * currentCity.initialMinutes));
   const isArrived = progress >= 0.99;
+
+  // Toggle or acquire Real Live GPS Location
+  const handleToggleLiveGps = () => {
+    if (isLiveGpsActive) {
+      setIsLiveGpsActive(false);
+      setProgress(0.2);
+      setIsPlaying(true);
+      showToast('Switched to preset metropolitan sector');
+      return;
+    }
+
+    if (liveCoords) {
+      setIsLiveGpsActive(true);
+      setProgress(0.15);
+      setIsPlaying(true);
+      showToast(`📡 Satellite Lock: Maybach route recalculated to ${liveCoords[0].toFixed(4)}° N, ${liveCoords[1].toFixed(4)}° E`);
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      showToast('Geolocation is not supported by your browser device.');
+      return;
+    }
+
+    showToast('📡 Requesting satellite transponder link on your device…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setLiveCoords(coords);
+        localStorage.setItem('maison_user_live_coords', JSON.stringify(coords));
+        setIsLiveGpsActive(true);
+        setProgress(0.15);
+        setIsPlaying(true);
+        showToast(`📡 Satellite Lock Acquired! Maybach courier dispatched to your exact GPS coordinates.`);
+      },
+      (err) => {
+        console.warn('Geolocation error:', err);
+        showToast('Unable to acquire GPS permission. Defaulting to Atelier Vault sector.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   // Compute interpolated coordinate along waypoints based on progress (0 to 1)
   const getCurrentCoord = (prog: number, waypoints: [number, number][]): [number, number] => {
@@ -270,14 +380,23 @@ export const TrackingPage: React.FC = () => {
       className: 'custom-dest-icon',
       html: `
         <div class="relative flex items-center justify-center -translate-x-1/2 -translate-y-1/2">
-          <div class="absolute w-12 h-12 rounded-full bg-emerald-500/20 animate-ping"></div>
+          <div class="absolute w-14 h-14 rounded-full ${isLiveGpsActive ? 'bg-emerald-500/30' : 'bg-emerald-500/20'} animate-ping"></div>
           <div class="w-10 h-10 rounded-full bg-white border-2 border-emerald-600 flex items-center justify-center text-emerald-600 shadow-2xl z-10">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${
+                isLiveGpsActive
+                  ? 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z'
+                  : 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'
+              }"/>
             </svg>
           </div>
-          <div class="absolute -bottom-6 whitespace-nowrap bg-white text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded shadow-lg uppercase tracking-wider z-20">
-            Collector Residence
+          <div class="absolute -bottom-6 whitespace-nowrap ${
+            isLiveGpsActive
+              ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/60'
+              : 'bg-white text-emerald-800 border border-emerald-200'
+          } text-[10px] font-bold px-2 py-0.5 rounded shadow-lg uppercase tracking-wider z-20 flex items-center gap-1">
+            ${isLiveGpsActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>' : ''}
+            <span>${isLiveGpsActive ? 'Live GPS Location' : 'Collector Residence'}</span>
           </div>
         </div>
       `,
@@ -345,7 +464,7 @@ export const TrackingPage: React.FC = () => {
     // Fit map bounds slightly to encompass both points
     const bounds = L.latLngBounds([currentCity.vaultCoord, currentCity.destCoord]);
     map.fitBounds(bounds, { padding: [60, 60] });
-  }, [selectedCityId]);
+  }, [currentCity, isLiveGpsActive]);
 
   // 3. Live Simulation Loop (Animation tick)
   useEffect(() => {
@@ -396,11 +515,6 @@ export const TrackingPage: React.FC = () => {
     setProgress(0.05);
     setIsPlaying(true);
     showToast('Handover simulation restarted from Atelier Vault');
-  };
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
   };
 
   return (
@@ -455,25 +569,53 @@ export const TrackingPage: React.FC = () => {
             </p>
           </div>
 
-          {/* City / Sector Switcher */}
-          <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-aurelia-border shadow-soft">
-            <MapPin className="w-4 h-4 text-aurelia-gold ml-2" />
-            <span className="text-xs font-bold text-stone-500 hidden sm:inline">Active Sector:</span>
-            <select
-              value={selectedCityId}
-              onChange={(e) => {
-                setSelectedCityId(e.target.value);
-                setProgress(0.2);
-                setIsPlaying(true);
-              }}
-              className="bg-transparent text-xs font-bold text-aurelia-obsidian outline-none cursor-pointer pr-4 py-1"
+          {/* Controls: Live GPS Toggle + City / Sector Switcher */}
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Real Live Location Button */}
+            <button
+              onClick={handleToggleLiveGps}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-soft border ${
+                isLiveGpsActive
+                  ? 'bg-emerald-600 text-white border-emerald-400 shadow-emerald-500/20'
+                  : 'bg-white hover:bg-stone-50 text-aurelia-obsidian border-aurelia-border'
+              }`}
+              title="Detect real device GPS coordinates and calculate live Maybach dispatch route"
             >
-              {CITIES.map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.name}
-                </option>
-              ))}
-            </select>
+              <span className="relative flex h-2 w-2">
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveGpsActive ? 'bg-white' : 'bg-emerald-400'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${isLiveGpsActive ? 'bg-white' : 'bg-emerald-500'}`}></span>
+              </span>
+              <span>{isLiveGpsActive ? '📡 Real Live GPS Active' : '📡 Use My Real Live Location'}</span>
+            </button>
+
+            {/* City / Sector Switcher */}
+            <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-aurelia-border shadow-soft">
+              <MapPin className="w-4 h-4 text-aurelia-gold ml-2" />
+              <span className="text-xs font-bold text-stone-500 hidden sm:inline">Sector:</span>
+              <select
+                value={isLiveGpsActive ? 'live-gps' : selectedCityId}
+                onChange={(e) => {
+                  if (e.target.value === 'live-gps') {
+                    handleToggleLiveGps();
+                  } else {
+                    setIsLiveGpsActive(false);
+                    setSelectedCityId(e.target.value);
+                    setProgress(0.2);
+                    setIsPlaying(true);
+                  }
+                }}
+                className="bg-transparent text-xs font-bold text-aurelia-obsidian outline-none cursor-pointer pr-4 py-1"
+              >
+                {isLiveGpsActive && (
+                  <option value="live-gps">📡 Real Live GPS Coordinates</option>
+                )}
+                {CITIES.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -553,10 +695,12 @@ export const TrackingPage: React.FC = () => {
               {/* Simulation Map Controls Toolbar */}
               <div className="bg-[#0B0C10] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-white z-20 relative border-b border-aurelia-gold/20">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span className="font-bold text-[#D9C39B]">CartoDB Voyager GPS</span>
+                  <span className={`w-2 h-2 rounded-full ${isLiveGpsActive ? 'bg-emerald-400 animate-ping' : 'bg-emerald-400'}`}></span>
+                  <span className="font-bold text-[#D9C39B]">
+                    {isGoogleMapsKeyAvailable ? 'Google Maps Geodesic Engine' : 'CartoDB Voyager Geodesic Engine'}
+                  </span>
                   <span className="text-stone-400 hidden sm:inline">|</span>
-                  <span className="text-stone-400 text-[11px] hidden sm:inline font-mono">
+                  <span className="text-stone-300 text-[11px] hidden sm:inline font-mono">
                     {currentCity.name}
                   </span>
                 </div>
@@ -647,7 +791,7 @@ export const TrackingPage: React.FC = () => {
                 </div>
 
                 <div className="font-mono text-[11px] text-stone-400">
-                  GPS: 26.8836° N, 75.8058° E • SatLock-04
+                  GPS: {currentCity.destCoord[0].toFixed(4)}° N, {currentCity.destCoord[1].toFixed(4)}° E • {isLiveGpsActive ? 'SatLock-LIVE' : 'SatLock-04'}
                 </div>
               </div>
             </div>

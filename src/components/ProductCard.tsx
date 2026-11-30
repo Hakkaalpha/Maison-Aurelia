@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, ArrowRight, Lock } from 'lucide-react';
+import { ShoppingBag, Heart, ArrowRight, Lock, Eye } from 'lucide-react';
 import { Product } from '../types';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { FALLBACK_IMAGE } from '../data/products';
+import { QuickViewModal } from './QuickViewModal';
 
 interface ProductCardProps {
   product: Product;
@@ -11,19 +13,27 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addToCart, isInWishlist, toggleWishlist } = useCart();
+  const { showToast } = useAuth();
   const navigate = useNavigate();
   const isWishlisted = isInWishlist(product.id);
+  const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product, 1);
+    showToast(`Allocated "${product.name}" to Private Bag`);
   };
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     toggleWishlist(product.id);
+    showToast(
+      isWishlisted
+        ? `Removed "${product.name}" from Vault Wishlist`
+        : `Vaulted "${product.name}" into Private Wishlist`
+    );
   };
 
   return (
@@ -69,6 +79,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           aria-label="Wishlist"
         >
           <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-rose-400' : ''}`} />
+        </button>
+
+        {/* Quick View Floating Pill on Image Stage */}
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsQuickViewOpen(true);
+          }}
+          className="absolute bottom-3 right-3 z-10 px-2.5 py-1.5 rounded-xl bg-black/75 hover:bg-black text-stone-200 hover:text-white border border-white/20 backdrop-blur-md text-[10px] font-mono font-bold flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1 group-hover:translate-y-0 shadow-lg"
+          title="Quick Atelier Dossier"
+        >
+          <Eye className="w-3 h-3 text-[#C6A45E]" />
+          <span>QUICK VIEW</span>
         </button>
 
         {/* Product Photo Link */}
@@ -126,6 +150,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           <div className="flex items-center gap-1.5">
             <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsQuickViewOpen(true);
+              }}
+              className="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-stone-300 hover:text-[#C6A45E] transition-colors"
+              title="Quick Atelier Dossier"
+            >
+              <Eye className="w-4 h-4" />
+            </button>
+
+            <button
               onClick={handleQuickAdd}
               className="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-stone-300 hover:text-white transition-colors"
               title="Add to Private Bag"
@@ -144,6 +180,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
+      {/* Quick View Modal */}
+      <QuickViewModal
+        product={product}
+        isOpen={isQuickViewOpen}
+        onClose={() => setIsQuickViewOpen(false)}
+      />
     </div>
   );
 };

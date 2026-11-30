@@ -72,6 +72,7 @@ export interface OrderAddress {
   deliveryDate?: string;
   deliveryTime?: string;
   orderNote?: string;
+  userCoords?: [number, number];
 }
 
 export interface OrderSummaryData {

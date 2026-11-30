@@ -20,12 +20,14 @@ import {
 } from 'lucide-react';
 import { PRODUCTS, FALLBACK_IMAGE } from '../data/products';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { ExplodedViewModal } from '../components/ExplodedViewModal';
 
 export const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isInWishlist } = useCart();
+  const { showToast } = useAuth();
 
   // Find active product
   const currentIndex = PRODUCTS.findIndex((p) => p.id === id);
@@ -50,11 +52,13 @@ export const ProductDetailPage: React.FC = () => {
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopiedShare(true);
+    showToast('Private dossier link copied to clipboard');
     setTimeout(() => setCopiedShare(false), 2500);
   };
 
   const handleAcquireNow = () => {
     addToCart(product, 1, selectedColor);
+    showToast(`Directing to Armored Checkout for "${product.name}"`);
     navigate('/checkout');
   };
 
@@ -293,7 +297,14 @@ export const ProductDetailPage: React.FC = () => {
             {/* Wishlist & Share Outlined Actions */}
             <div className="grid grid-cols-2 gap-3">
               <button
-                onClick={() => toggleWishlist(product.id)}
+                onClick={() => {
+                  toggleWishlist(product.id);
+                  showToast(
+                    isFavorited
+                      ? `Removed "${product.name}" from Vault Wishlist`
+                      : `Vaulted "${product.name}" into Private Wishlist`
+                  );
+                }}
                 className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all ${
                   isFavorited
                     ? 'border-[#C6A45E] bg-stone-50 text-[#C6A45E]'
@@ -316,7 +327,10 @@ export const ProductDetailPage: React.FC = () => {
             {/* Primary Purchase Buttons: ADD TO BAG + ACQUIRE NOW */}
             <div className="space-y-3 pt-2">
               <button
-                onClick={() => addToCart(product, 1, selectedColor)}
+                onClick={() => {
+                  addToCart(product, 1, selectedColor);
+                  showToast(`Allocated "${product.name}" to Private Bag`);
+                }}
                 className="w-full py-4 rounded-xl bg-[#0B0C0E] hover:bg-black text-white font-condensed font-bold text-base tracking-widest uppercase transition-all shadow-luxury flex items-center justify-center gap-2 hover:scale-[1.01]"
               >
                 <ShoppingBag className="w-4 h-4" />
