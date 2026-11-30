@@ -94,6 +94,11 @@
   border: 1px solid rgba(184, 150, 83, 0.4);
 }
 
+/* Subtle luxury tone for Leaflet map tiles matching Maison Aurelia */
+.leaflet-tile-pane {
+  filter: saturate(0.75) contrast(1.02) brightness(0.98);
+}
+
 .leaflet-popup-tip {
   background-color: #0B0C10;
 }

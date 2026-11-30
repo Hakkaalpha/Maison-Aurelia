@@ -322,10 +322,10 @@ export const TrackingPage: React.FC = () => {
         attributionControl: false
       });
 
-      // Add CartoDB Voyager tiles (clean, beautiful street geography)
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      // Add OpenStreetMap tiles (completely keyless, reliable tile server)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        subdomains: 'abcd'
+        attribution: '&copy; OpenStreetMap contributors'
       }).addTo(map);
 
       // Add zoom control in top right
@@ -697,7 +697,7 @@ export const TrackingPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${isLiveGpsActive ? 'bg-emerald-400 animate-ping' : 'bg-emerald-400'}`}></span>
                   <span className="font-bold text-[#D9C39B]">
-                    {isGoogleMapsKeyAvailable ? 'Google Maps Geodesic Engine' : 'CartoDB Voyager Geodesic Engine'}
+                    {isGoogleMapsKeyAvailable ? 'Google Maps Geodesic Engine' : 'Aurelia Live Geodesic Telemetry'}
                   </span>
                   <span className="text-stone-400 hidden sm:inline">|</span>
                   <span className="text-stone-300 text-[11px] hidden sm:inline font-mono">
