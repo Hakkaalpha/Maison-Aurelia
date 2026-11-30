@@ -8,7 +8,7 @@
 
 export const GOOGLE_FORM_CONFIG = {
   FORM_ID: "1FAIpQLSfMzpWvyuhqNp5HoNFaEIvBboxuWq3GeR9CX2FoieRTUEur2Q",
-  VIEW_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfMzpWvyuhqNp5HoNFaEIvBboxuWq3GeR9CX2FoieRTUEur2Q/viewform?usp=header",
+  VIEW_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfMzpWvyuhqNp5HoNFaEIvBboxuWq3GeR9CX2FoieRTUEur2Q/viewform?usp=pp_url",
   ACTION_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfMzpWvyuhqNp5HoNFaEIvBboxuWq3GeR9CX2FoieRTUEur2Q/viewform?usp=header",
   IFRAME_URL: "https://docs.google.com/forms/d/e/1FAIpQLSfMzpWvyuhqNp5HoNFaEIvBboxuWq3GeR9CX2FoieRTUEur2Q/viewform?usp=header",
 
